@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio Assistant</title>
+<meta name="claude:search" content="A tool for education consultants to build student application portfolios for creative university partners. Consultants enter student details, upload work and pick from 100 slide designs, then the page writes and lays out an editable 16:9 deck to download as PowerPoint. It also checks the work against each partner’s requirements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=EB+Garamond&family=Gelasio:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Lato&family=Libre+Franklin:wght@600&family=Questrial&family=Tinos:ital,wght@0,400;1,400&family=Zilla+Slab:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F3EF; --sheet:#FFFFFF; --ink:#17181C; --ink2:#3A3D46; --muted:#6E717C; --line:#E6E2DA; --line2:#D9D4C9;
+  --accent:#1B1F3B; --gold:#A7834B; --gold-soft:#F4EDE0; --field:#FAF9F6;
+  --ok:#2F7A55; --bad:#B3261E; --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px -12px rgba(23,24,28,.12);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:-.005em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 28px 80px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:36px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+header.top .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px}
+header.top h1{font-size:clamp(2.4rem,5vw,3.6rem);color:var(--ink)}
+header.top p{margin:10px 0 0;color:var(--muted);max-width:56ch;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.wrap{padding:24px 16px 60px}}
+.step{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:var(--shadow)}
+.step h2{font-size:1.5rem;display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.step h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:600 13px/1 "Instrument Sans",sans-serif;flex:0 0 auto}
+label{display:block;font-weight:600;font-size:13px;color:var(--ink2);margin:16px 0 6px}
+.hint{font-weight:400;color:var(--muted);font-size:12.5px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:var(--field);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,31,59,.10);background:#fff}
+textarea{min-height:88px;resize:vertical;line-height:1.5}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.partners{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.partner{border:1px solid var(--line2);background:var(--field);border-radius:12px;padding:14px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
+.partner:hover{border-color:var(--ink2)}
+.partner b{display:block;font:400 1.55rem/1 "Instrument Serif",Georgia,serif;margin-bottom:6px}
+.partner span{font-size:12px;color:var(--muted);line-height:1.35;display:block}
+.partner[aria-pressed="true"]{border-color:var(--accent);background:#fff;box-shadow:0 0 0 1px var(--accent) inset}
+.partner[aria-pressed="true"] b{color:var(--accent)}
+.reqs{margin:16px 0 0;padding:16px 18px;background:var(--gold-soft);border-radius:12px;font-size:13.5px;color:var(--ink2)}
+.reqs strong{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
+.reqs ul{margin:0;padding-left:18px}
+.reqs li{margin:4px 0}
+.drop{border:1px dashed var(--line2);border-radius:14px;padding:26px 20px;text-align:center;color:var(--muted);cursor:pointer;background:var(--field);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:#fff;color:var(--ink)}
+.drop strong{color:var(--ink);font-weight:600}
+.thumbs{display:grid;gap:10px;margin-top:14px}
+.thumb{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:start;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}
+.thumb img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
+.thumb select,.thumb input{padding:7px 10px;font-size:13px}
+.thumb input{margin-top:6px}
+.x{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:4px 8px;border-radius:6px}
+.x:hover{background:var(--line);color:var(--ink)}
+.btn{font:600 14px/1 "Instrument Sans",sans-serif;border-radius:999px;padding:12px 20px;border:1px solid transparent;cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s;white-space:nowrap}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.btn.primary:hover:not(:disabled){background:#252B52;box-shadow:0 6px 16px -8px rgba(27,31,59,.6)}
+.btn.ghost{background:var(--sheet);color:var(--ink2);border-color:var(--line2)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink2);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.out{background:var(--sheet);border:1px solid var(--line);border-radius:16px;min-height:520px;display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.out-head h2{font-size:1.6rem}
+.out-head .status{margin-top:4px}
+.tabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--sheet)}
+.tabs button{font:600 14px "Instrument Sans",sans-serif;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:16px 0 14px;cursor:pointer;margin-bottom:-1px;transition:color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.pages{padding:28px;display:grid;justify-items:center;gap:24px;background:#EFECE6;overflow-x:hidden;min-height:420px}
+.pagebox{position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 14px 30px -14px rgba(0,0,0,.35);border-radius:4px;background:#fff}
+.pagebox>.sl{border-radius:0}
+.pages .empty{justify-self:stretch;background:var(--sheet);border-radius:12px;border:1px dashed var(--line2)}
+.edit-hint{margin:0;padding:12px 24px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--field)}
+.evidence>summary{list-style:none;cursor:pointer;display:block;border-radius:10px;margin:-4px -8px 0;padding:4px 8px}
+.evidence>summary::-webkit-details-marker{display:none}
+.evidence>summary h2{margin:0;justify-content:space-between}
+.evidence>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.evidence .chev{margin-left:auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:0 0 auto;margin-top:-4px}
+.evidence[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.evidence:not([open])>*:not(summary){display:none}
+.evidence[open]>summary{margin-bottom:16px}
+.edit-hint mark{background:#FFE9A3;color:#3B2E00;padding:0 4px;border-radius:4px}
+.status{font-size:13px;color:var(--muted);min-height:1em}
+.err{color:var(--bad)}
+.empty{padding:48px 28px;color:var(--muted);max-width:52ch;margin:0 auto;text-align:left}
+.empty h3{color:var(--ink);font-size:1.8rem;margin-bottom:10px}
+.chat{border-top:1px solid var(--line);padding:18px 24px;background:var(--field)}
+.msgs{display:grid;gap:12px;margin-bottom:14px}
+.msg{padding:12px 16px;border-radius:14px;max-width:88%;font-size:14.5px;line-height:1.55}
+.msg.u{background:var(--accent);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.msg.a{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a p{margin:6px 0}
+.chat form{display:flex;gap:10px;align-items:flex-end}
+.chat textarea{min-height:46px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:500 13px "Instrument Sans",sans-serif;background:#fff;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;cursor:pointer;transition:border-color .15s,color .15s}
+.chip:hover{border-color:var(--ink2);color:var(--ink)}
+.doc{padding:8px 28px 28px;overflow-x:auto}
+.doc h1{font-size:2rem;margin:24px 0 10px}
+.doc h2{font-size:1.5rem;margin:28px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+.doc h3{font-size:1.1rem;margin:20px 0 6px;font-family:"Instrument Sans",sans-serif;font-weight:600}
+.doc p{margin:8px 0;max-width:75ch}
+.doc ul,.doc ol{padding-left:22px;max-width:75ch}
+.doc li{margin:4px 0}
+.doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-soft);border-radius:0 10px 10px 0}
+.doc table{border-collapse:collapse;margin:12px 0;font-size:14px;width:100%}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.doc th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mglyph{width:64px;height:64px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px}
+.mname{font-weight:600;font-size:13.5px;word-break:break-all;line-height:1.3}
+.msize{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.dz-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.dz-tools input[type=text]{grid-column:1/-1}
+.dz-count{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:380px;overflow-y:auto;padding:2px 4px 2px 2px}
+.dz{display:block;padding:0;border:1px solid var(--line2);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink);overflow:hidden}
+.dz:hover{border-color:var(--ink2)}
+.dz[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.dz .sw{position:relative;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;padding:7px 8px;overflow:hidden}
+.dz .sw .bar{position:absolute;top:0;left:0;bottom:0;width:30%}
+.dz .sw .aa{position:relative;font-size:21px;line-height:1}
+.dz .sw .ln{position:relative;height:3px;width:42%;margin-top:5px;border-radius:2px}
+.dz .sw .fr{position:absolute;inset:4px;border:1px solid}
+.dz .nm{display:block;padding:6px 8px 7px;font-size:12px;font-weight:600;line-height:1.25}
+.dz .nm small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.dz-now{margin-top:12px;font-size:13px;color:var(--ink2)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.btn,.partner,.chip,.tabs button{transition:background .15s,border-color .15s,color .15s}}
+</style>
+<style id="docCss">
+.sl{width:1280px;height:720px;position:absolute;top:0;left:0;overflow:hidden;transform-origin:0 0}
+.sl .el{position:absolute;box-sizing:border-box}
+.sl .im{background-repeat:no-repeat;background-position:center}
+.sl .tx{display:flex;flex-direction:column;overflow:hidden}
+.sl .tx>*{flex:0 0 auto}
+.sl .tx p{margin:0 0 8pt}
+.sl .tx p:last-child{margin-bottom:0}
+.sl .tx ul{margin:0;padding-left:15pt}
+.sl .tx li{margin:0 0 4pt}
+.sl .lnk{text-decoration:underline;word-break:break-all}
+.sl .ph{background:#FFE37A;color:#2A2100;border-radius:2px;padding:0 2px}
+.sl [contenteditable]{outline:none;cursor:text}
+.sl [contenteditable]:focus{box-shadow:0 0 0 2px #FFE37A}
+</style>
+<script defer src="pptxgen.bundle.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Student portfolio studio</div>
+      <h1>Portfolio Assistant</h1>
+      <p>Check a student’s work against each partner’s requirements, spot what’s missing, and draft the portfolio structure and wording.</p>
+    </div>
+    <button class="btn ghost" id="resetBtn" type="button">Start a new student</button>
+  </header>
+
+  <div class="grid">
+    <div>
+      <section class="step">
+        <h2><span class="n">1</span> Partner university</h2>
+        <div class="partners" role="group" aria-label="Partner university">
+          <button class="partner" type="button" data-p="VCAD" aria-pressed="false"><b>VCAD</b><span>Fashion / Graphic</span></button>
+          <button class="partner" type="button" data-p="LCCA" aria-pressed="false"><b>LCCA</b><span>Photos of work</span></button>
+          <button class="partner" type="button" data-p="SAE" aria-pressed="false"><b>SAE</b><span>Process + tools</span></button>
+        </div>
+        <div class="reqs" id="reqs">Choose a partner to see what their portfolio needs.</div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">2</span> About the student</h2>
+        <label for="name">Student name</label>
+        <input type="text" id="name" autocomplete="off">
+        <label for="course">Course applying for</label>
+        <select id="course"></select>
+        <input type="text" id="courseOther" placeholder="Type the course name" hidden>
+        <div id="formatWrap" hidden>
+          <label for="format">Portfolio format</label>
+          <select id="format">
+            <option>Digital portfolio (Canva, PowerPoint, Word)</option>
+            <option>Video (1–2 minutes)</option>
+            <option>Podcast / audio recording</option>
+            <option>Written work</option>
+            <option>Not decided yet</option>
+          </select>
+        </div>
+        <label for="why">Why they want to study this <span class="hint">— the student’s own words work best</span></label>
+        <textarea id="why"></textarea>
+        <label for="future">Future goals <span class="hint">— how the course could help them</span></label>
+        <textarea id="future"></textarea>
+        <label for="interests">Interests, influences, experience</label>
+        <textarea id="interests" placeholder="Brands, designers, hobbies, software they use, projects..."></textarea>
+        <label for="links">Links <span class="hint">— social profile, showreel or video links, one per line with what each is</span></label>
+        <textarea id="links" placeholder="Instagram: https://instagram.com/...&#10;Promo video: https://..."></textarea>
+        <label for="notes">Consultant notes</label>
+        <textarea id="notes" placeholder="Deadline, concerns, anything else"></textarea>
+      </section>
+
+      <details class="step evidence" open>
+        <summary><h2><span class="n">3</span> Student’s work <span class="chev" aria-hidden="true"></span></h2></summary>
+        <label for="evType">Type of evidence <span class="hint">— applied to the images you add next; you can change each one below</span></label>
+        <select id="evType">
+          <option>Final piece</option>
+          <option>Work in progress / sketch</option>
+          <option>Process step</option>
+          <option>Software screenshot</option>
+          <option>Analytics / insights screenshot</option>
+          <option>Video or audio recording</option>
+          <option>Written work</option>
+          <option>Inspiration / mood</option>
+          <option>Other</option>
+        </select>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add images of the student's work">
+          <strong>Add files</strong> or drop them here<br><span class="hint">Photos, sketches and screenshots, plus MP3, M4A or WAV audio and MP4, MOV or WebM video</span>
+        </div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.mp4,.mov,.m4v,.webm" multiple hidden>
+        <p class="status" id="imgNote"></p>
+        <div class="thumbs" id="thumbs"></div>
+      </details>
+
+      <section class="step">
+        <h2><span class="n">4</span> Design template</h2>
+        <p class="hint" style="margin:-6px 0 12px">100 slide designs. Pick one, or leave it on Surprise me. You can switch after the deck is made and your edits stay.</p>
+        <div class="dz-tools">
+          <input type="text" id="dzSearch" placeholder="Search, e.g. gold, gallery, noir" aria-label="Search design templates">
+          <select id="dzStyle" aria-label="Style"></select>
+          <select id="dzTone" aria-label="Background">
+            <option value="">Light and dark</option><option value="light">Light backgrounds</option><option value="dark">Dark backgrounds</option>
+          </select>
+        </div>
+        <p class="dz-count" id="dzCount"></p>
+        <div class="dz-grid" id="dzGrid" role="group" aria-label="Design templates"></div>
+        <p class="dz-now" id="dzNow"></p>
+      </section>
+
+      <div class="row">
+        <button class="btn primary" id="docBtn" type="button">Create portfolio</button>
+        <button class="btn ghost" id="genBtn" type="button">Check requirements</button>
+        <button class="btn ghost" id="stopBtn" type="button" hidden>Stop</button>
+      </div>
+      <p class="status" id="genStatus"></p>
+    </div>
+
+    <section class="out" aria-live="polite">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabDoc" aria-selected="true">Portfolio document</button>
+        <button type="button" role="tab" id="tabRev" aria-selected="false">Requirement review</button>
+      </div>
+      <div id="paneDoc">
+        <div class="out-head" id="docBar" hidden>
+          <div><h2 id="docTitle">Portfolio</h2><p class="status" id="tplName" style="margin:4px 0 0"></p></div>
+          <div class="row">
+            <button class="btn ghost" id="shuffleBtn" type="button">New design</button>
+            <button class="btn primary" id="pptBtn" type="button" hidden>Download PowerPoint</button>
+          </div>
+        </div>
+        <p class="edit-hint" id="editHint" hidden>Click any text on the slides to edit it. <mark>Highlighted</mark> text still needs the student’s answer. New design keeps your edits.</p>
+        <div class="pages" id="pages">
+          <div class="empty">
+            <h3>No document yet</h3>
+            <p>Pick a partner, add the student’s details and upload their work, then press Create portfolio. You get a 16:9 PowerPoint deck, and every time you create it the deck gets a new palette, typefaces and slide layouts.</p>
+          </div>
+        </div>
+      </div>
+      <div id="paneRev" hidden>
+      <div class="out-head">
+        <h2 id="outTitle">Portfolio review</h2>
+        <div class="row">
+          <button class="btn ghost" id="copyBtn" type="button" hidden>Copy</button>
+          <button class="btn ghost" id="dlBtn" type="button" hidden>Download review notes</button>
+        </div>
+      </div>
+      <div class="doc" id="doc">
+        <div class="empty">
+          <h3>Nothing reviewed yet</h3>
+          <p>Pick a partner, add what you know about the student and upload their work. The review checks every requirement, flags gaps, and drafts a page-by-page plan with captions or a script.</p>
+        </div>
+      </div>
+      <div class="chat" id="chat" hidden>
+        <div class="quick" id="quick"></div>
+        <div class="msgs" id="msgs"></div>
+        <form id="chatForm">
+          <textarea id="chatIn" placeholder="Ask a follow-up, e.g. make the captions simpler"></textarea>
+          <button class="btn primary" type="submit" id="sendBtn">Send</button>
+        </form>
+      </div>
+    
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const FONT_URL_UNUSED = "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=EB+Garamond&family=Gelasio:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Lato&family=Libre+Franklin:wght@600&family=Questrial&family=Tinos:ital,wght@0,400;1,400&family=Zilla+Slab:wght@700&display=swap";
+const PARTNERS = {
+  VCAD: {
+    courses: ["Fashion Design", "Graphic Design", "Fashion Media and Marketing"],
+    showFormat: true,
+    summary: "Personal portfolio that explains why the student wants to study the subject and how it will positively impact their future.",
+    list: [
+      "Format: a video or audio recording (1–2 minutes), or a digital portfolio of images and writing (Word, Canva, PowerPoint or similar)",
+      "Must clearly evidence and explain why they want to study the chosen subject",
+      "Must explain how the studies can positively impact their life in the future",
+      "Drawing, photography or sewing skill is not required: motivation is what counts",
+      "Accepted ideas: sketchbook (at least 5 pages, with notes on what each piece means to them), Instagram page or screenshots with reasons for the choices, Canva ‘About me’ pages, a vision board, a video blog, a podcast, or written work"
+    ],
+    rules: `VCAD (Fashion Design, Graphic Design, Fashion Media and Marketing).
+Accepted formats: (a) video or audio recording using speech, animation, images or other content, between 1 and 2 minutes long; or (b) a digital portfolio of images and writing made in Word, Canva, PowerPoint or similar.
+Mandatory: the portfolio must clearly evidence and explain the reasons the student wants to study the chosen subject AND how they believe the studies can positively impact their life in the future.
+Applicants do not need to be good at drawing, photography or sewing. The key is showing genuine motivation for the subject.
+Suggested content (not a definitive list): sketchbook of no less than 5 pages with notes on what each artwork means to them (colour studies, typography, logo ideas, fashion illustration); Instagram page or screenshots of a curated feed with an explanation of why they chose those images; Canva 'About me' pages (own wardrobe, what they like to wear, future plans; for graphic design, posters, book covers or webpages they like); a vision board of dreams for the future with written explanation; a simple video blog; a podcast for students who prefer not to be on camera; or the same content as written work.`
+  },
+  LCCA: {
+    courses: ["Other (type below)"],
+    showFormat: false,
+    summary: "No specific format. They need to see photos of the applicant’s work.",
+    list: [
+      "Photos of the applicant’s own work",
+      "No other specific requirements"
+    ],
+    rules: `LCCA. No specific format requirements. The portfolio needs to show photos of the applicant's own work. Focus on clear, well-lit, well-selected photos of the work, sensible ordering, and short helpful captions.`
+  },
+  SAE: {
+    courses: ["Other (type below)"],
+    showFormat: false,
+    summary: "Must show how the student works, not only finished pieces.",
+    list: [
+      "Screenshots of the software and tools used",
+      "Evidence of the work process (stages, drafts, iterations)",
+      "Analysis of their process and decisions",
+      "Final products alone are not enough"
+    ],
+    rules: `SAE. The portfolio MUST show how the applicant does their work: screenshots of the software/tools used, their work process (stages, drafts, iterations), and their analysis/reflection on that process. Showing only final products is NOT acceptable. Each project should ideally show: the brief or idea, tools and software (with screenshots of the interface/timeline/layers), process stages, analysis of decisions and problems solved, and the final outcome.`
+  }
+};
+const TAGS = ["Final piece", "Work in progress / sketch", "Process step", "Software screenshot", "Analytics / insights screenshot", "Video or audio recording", "Written work", "Inspiration / mood", "Other"];
+const FIELDS = ["name","why","future","interests","links","notes","courseOther","format","evType"];
+const STORE = "portfolio-assistant-draft-v1";
+
+const $ = id => document.getElementById(id);
+let partner = null, images = [], media = [], report = "", turns = [], sample = null, downloads = null, ctl = null, imgLimits = null;
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function inline(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<em>$2</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
+}
+function md(src){
+  const lines = src.replace(/\r/g,"").split("\n"); let html = "", list = null, para = [];
+  const flushP = () => { if(para.length){ html += "<p>"+inline(para.join(" "))+"</p>"; para = []; } };
+  const flushL = () => { if(list){ html += `</${list}>`; list = null; } };
+  for(let i=0;i<lines.length;i++){
+    const l = lines[i], t = l.trim(); let m;
+    if(!t){ flushP(); flushL(); continue; }
+    if(t.startsWith("|") && lines[i+1] && /^\s*\|?\s*:?-{3,}/.test(lines[i+1])){
+      flushP(); flushL();
+      const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      html += "<table><thead><tr>"+cells(t).map(c=>"<th>"+inline(c)+"</th>").join("")+"</tr></thead><tbody>";
+      i += 2;
+      while(i<lines.length && lines[i].trim().startsWith("|")){ html += "<tr>"+cells(lines[i]).map(c=>"<td>"+inline(c)+"</td>").join("")+"</tr>"; i++; }
+      i--; html += "</tbody></table>"; continue;
+    }
+    if((m = t.match(/^(#{1,3})\s+(.*)/))){ flushP(); flushL(); const n=m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if((m = t.match(/^>\s?(.*)/))){ flushP(); flushL(); html += "<blockquote>"+inline(m[1])+"</blockquote>"; continue; }
+    if((m = t.match(/^[-*•]\s+(.*)/))){ flushP(); if(list!=="ul"){ flushL(); html+="<ul>"; list="ul"; } html += "<li>"+inline(m[1])+"</li>"; continue; }
+    if((m = t.match(/^\d+[.)]\s+(.*)/))){ flushP(); if(list!=="ol"){ flushL(); html+="<ol>"; list="ol"; } html += "<li>"+inline(m[1])+"</li>"; continue; }
+    if(/^-{3,}$/.test(t)){ flushP(); flushL(); continue; }
+    flushL(); para.push(t);
+  }
+  flushP(); flushL(); return html;
+}
+
+function setPartner(p){
+  partner = p;
+  document.querySelectorAll(".partner").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.p===p)));
+  const P = PARTNERS[p];
+  $("reqs").innerHTML = `<strong>${esc(P.summary)}</strong><ul>${P.list.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>`;
+  const c = $("course"); const prev = c.value;
+  c.innerHTML = P.courses.map(x=>`<option>${esc(x)}</option>`).join("");
+  if(P.courses.includes(prev)) c.value = prev;
+  $("formatWrap").hidden = !P.showFormat;
+  if(!$("evType").dataset.touched) $("evType").value = p === "SAE" ? "Software screenshot" : "Final piece";
+  syncCourse(); save();
+}
+function syncCourse(){ $("courseOther").hidden = !$("course").value.startsWith("Other"); }
+function courseName(){ return $("course").value.startsWith("Other") ? ($("courseOther").value.trim() || "Not specified") : $("course").value; }
+
+$("evType").addEventListener("change", ()=>{ $("evType").dataset.touched = "1"; save(); });
+function save(){
+  try{
+    const d = {partner, course:$("course").value};
+    FIELDS.forEach(f=>d[f]=$(f).value);
+    localStorage.setItem(STORE, JSON.stringify(d));
+  }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE) || "null"); if(!d) return;
+    if(d.partner) setPartner(d.partner);
+    if(d.course) $("course").value = d.course;
+    FIELDS.forEach(f=>{ if(d[f]!=null) $(f).value = d[f]; });
+    syncCourse();
+  }catch(e){}
+}
+
+function renderThumbs(){
+  const box = $("thumbs"); box.innerHTML = "";
+  images.forEach((im,i)=>{
+    const d = document.createElement("div"); d.className = "thumb";
+    d.innerHTML = `<img alt=""><div><select aria-label="Type of image">${TAGS.map(t=>`<option${t===im.tag?" selected":""}>${t}</option>`).join("")}</select><input type="text" placeholder="Note: project name, tools, what it shows" aria-label="Note about this image"></div><button class="x" type="button" aria-label="Remove image">×</button>`;
+    d.querySelector("img").src = im.url;
+    d.querySelector("input").value = im.note;
+    d.querySelector("select").onchange = e=>{ im.tag = e.target.value; };
+    d.querySelector("input").oninput = e=>{ im.note = e.target.value; };
+    d.querySelector(".x").onclick = ()=>{ URL.revokeObjectURL(im.url); images.splice(i,1); renderThumbs(); };
+    box.appendChild(d);
+  });
+  media.forEach((m,i)=>{
+    const d = document.createElement("div"); d.className = "thumb media";
+    d.innerHTML = `<div class="mglyph" aria-hidden="true">${m.kind === "Video" ? "\u25B6" : "\u266A"}</div><div><div class="mname"></div><div class="msize"></div><select aria-label="Type of evidence">${TAGS.map(t=>`<option${t===m.tag?" selected":""}>${t}</option>`).join("")}</select><input type="text" placeholder="Note: what it is, length, where it was recorded" aria-label="Note about this file"></div><button class="x" type="button" aria-label="Remove file">×</button>`;
+    d.querySelector(".mname").textContent = m.file.name;
+    d.querySelector(".msize").textContent = `${m.kind} · ${(m.file.size/1048576).toFixed(1)} MB`;
+    d.querySelector("input").value = m.note;
+    d.querySelector("select").onchange = e=>{ m.tag = e.target.value; };
+    d.querySelector("input").oninput = e=>{ m.note = e.target.value; };
+    d.querySelector(".x").onclick = ()=>{ media.splice(i,1); renderThumbs(); };
+    box.appendChild(d);
+  });
+  const max = imgLimits?.maxCount;
+  $("imgNote").textContent = !imgLimits ? (sample ? "Image review isn’t available here, so the review will use your notes only." : "")
+    : images.length > max ? `${images.length} images added. The first ${max} are sent for review; put the most important ones first.` : images.length ? `${images.length} image${images.length>1?"s":""} added.` : "";
+}
+function mediaKind(f){ return f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(f.name) ? "Video" : "Audio"; }
+function addFiles(list){
+  let skipped = 0;
+  for(const f of list){
+    if(f.size > 200 * 1024 * 1024){ skipped++; continue; }
+    if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)){
+      images.push({file:f, url:URL.createObjectURL(f), tag: $("evType").value, note:"", data:null, ratio:1});
+    }else if(/^(audio|video)\//.test(f.type) || /\.(mp3|m4a|wav|aac|ogg|mp4|mov|m4v|webm)$/i.test(f.name)){
+      media.push({file:f, kind:mediaKind(f), tag:$("evType").value, note:""});
+    }else skipped++;
+  }
+  renderThumbs();
+  if(skipped) docStatus(`${skipped} file${skipped > 1 ? "s" : ""} skipped. Use JPEG, PNG, WebP or GIF images, or MP3, M4A, WAV, MP4, MOV or WebM media under 200 MB.`, true);
+}
+function mediaList(){
+  return media.length ? media.map((m,i)=>`Media ${i+1}: ${m.kind.toLowerCase()} file "${m.file.name}", tagged "${m.tag}"${m.note ? `. Consultant note: ${m.note}` : ""}`).join("\n") : "No audio or video uploaded.";
+}
+
+function buildPrompt(){
+  const P = PARTNERS[partner];
+  const sent = imgLimits ? images.slice(0, imgLimits.maxCount) : [];
+  const imgList = sent.length ? sent.map((im,i)=>`Image ${i+1}: tagged "${im.tag}"${im.note?` — consultant note: ${im.note}`:""}`).join("\n")
+    : (images.length ? `${images.length} images were uploaded but could not be sent. Tags: ${images.map(im=>im.tag).join(", ")}` : "No images uploaded yet.");
+  return `You are a portfolio advisor helping an education consultant prepare a student's application portfolio for a creative university partner. The consultant will share your output with the student. Write in clear, plain British English.
+
+PARTNER REQUIREMENTS
+${P.rules}
+
+STUDENT
+Name: ${$("name").value || "Not given"}
+Course: ${courseName()}
+${P.showFormat ? "Chosen format: "+$("format").value+"\n" : ""}Why they want to study this: ${$("why").value || "Not given"}
+Future goals: ${$("future").value || "Not given"}
+Interests, influences, experience: ${$("interests").value || "Not given"}
+Links: ${$("links").value || "None given"}
+Consultant notes: ${$("notes").value || "None"}
+
+UPLOADED WORK (images attached in this order)
+${imgList}
+
+AUDIO AND VIDEO (cannot be viewed here; judge from the names and notes, and say what you could not check)
+${mediaList()}
+
+IMPORTANT PRINCIPLES
+- The portfolio must stay the student's own work and voice. Build drafts from what the student said; do not invent achievements, skills, projects or experiences. Where information is missing, write a clear placeholder like [ask the student: ...].
+- Drafted text is a starting point the student must rewrite in their own words. Keep it simple and genuine, not polished marketing copy.
+- Judge the images honestly. If something does not meet the partner's requirement, say so plainly and say exactly what to add.
+
+Reply in Markdown with these sections:
+# Portfolio review: [student name] — ${partner}
+## Requirement check
+A table with columns Requirement | Status | Notes. Status is one of: Met, Partly met, Missing. Cover every requirement for this partner.
+## What the uploaded work shows
+One short bullet per image: what it shows and whether it is useful for this partner (and where it belongs).
+## Gaps to fix before submission
+A prioritised numbered list of concrete actions for the student (what to photograph, screenshot, write or record).
+## Portfolio plan
+A page-by-page (or, for video/audio, section-by-section with rough timings) plan. Say which uploaded image goes where.
+## Draft wording
+${partner==="VCAD" ? (/Video|Podcast/.test($("format").value) ? "A first-person script of 180–280 words (about 1.5 minutes spoken), clearly covering why they want to study the subject and how it will positively impact their future." : "First-person text for each page: short notes on what each piece means to them, plus an opening ‘why I want to study this’ paragraph and a closing ‘my future’ paragraph.") : partner==="SAE" ? "For each project: a short first-person caption covering the idea, the tools/software used, the process steps, and a sentence or two of analysis (what worked, what they would change)." : "A short caption for each piece (title, medium, one line on the idea) and an optional two-sentence introduction."}
+## Checklist before submitting
+A short tick-list the consultant can run through.`;
+}
+
+const ERR = {
+  invalid_json:"The pages came back in the wrong shape. Try again.",
+  not_granted:"Claude access wasn’t allowed for this page. Allow it from the artifact’s permissions to use the assistant.",
+  sampling_disabled:"Claude isn’t available for this account.",
+  rate_limited:"Too many requests right now. Wait a minute, then try again.",
+  session_expired:"Your session has expired. Sign in again, then retry.",
+  image_rejected:"One of the images couldn’t be read. Remove it or use a JPEG or PNG.",
+  refused:"The request was declined. Check the notes and images, then try again.",
+  prompt_too_large:"There’s too much text. Shorten the notes and try again.",
+  empty_completion:"No answer came back. Try again with fewer images.",
+  images_unavailable:"Images can’t be sent from here. Remove them to review using notes only."
+};
+const errText = e => ERR[e?.code] || "The request didn’t finish. Try again.";
+
+async function generate(){
+  if(!partner){ $("genStatus").textContent = "Choose a partner university first."; return; }
+  if(!sample){ $("genStatus").textContent = "The assistant isn’t available in this view. Open the page inside Claude."; return; }
+  showTab("rev");
+  ctl = new AbortController();
+  $("genBtn").disabled = true; $("docBtn").disabled = true; $("stopBtn").hidden = false;
+  $("genStatus").className = "status"; $("genStatus").textContent = "Reviewing the work... this can take up to a minute.";
+  $("doc").innerHTML = `<div class="empty"><h3>Thinking...</h3><p>Checking each requirement against the work.</p></div>`;
+  const opts = { signal: ctl.signal, cache:false, onText:({text})=>{ $("doc").innerHTML = md(text); } };
+  if(imgLimits && images.length) opts.images = images.slice(0, imgLimits.maxCount).map(i=>i.file);
+  try{
+    const { text, truncated } = await sample(buildPrompt(), opts);
+    report = text; $("doc").innerHTML = md(text);
+    $("genStatus").textContent = truncated ? "The review was cut short. Ask a follow-up for the missing part." : "Review ready. Ask follow-ups below.";
+    turns = [{role:"user", content: buildPrompt() + "\n\n(The images were attached when this review was written.)"},{role:"assistant", content:text}];
+    $("msgs").innerHTML = "";
+    $("chat").hidden = false; $("copyBtn").hidden = false; $("dlBtn").hidden = !downloads;
+    $("outTitle").textContent = `Review: ${$("name").value || "student"} — ${partner}`;
+    renderQuick();
+  }catch(e){
+    if(e?.text){ $("doc").innerHTML = md(e.text); report = e.text; }
+    else if(!report) $("doc").innerHTML = `<div class="empty"><h3>No review yet</h3><p>Fill in what you can and run the review again.</p></div>`;
+    if(e?.code !== "cancelled"){ $("genStatus").className = "status err"; $("genStatus").textContent = errText(e); }
+    else $("genStatus").textContent = "Stopped.";
+  }finally{
+    $("genBtn").disabled = false; $("docBtn").disabled = false; $("stopBtn").hidden = true;
+  }
+}
+
+function renderQuick(){
+  const q = {
+    VCAD: ["Write the 1–2 minute video script","Make it sound more like a 17-year-old","Ideas for a vision board page","What should the 5 sketchbook pages be?"],
+    LCCA: ["How should the student photograph their work?","Suggest the best order for the pieces","Write a short introduction"],
+    SAE: ["Which screenshots are still missing?","Write a process caption template","How to show analysis, not just steps"]
+  }[partner] || [];
+  $("quick").innerHTML = "";
+  q.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t; b.onclick=()=>send(t); $("quick").appendChild(b); });
+}
+
+async function send(text){
+  text = text.trim(); if(!text || !sample) return;
+  $("chatIn").value = "";
+  const u = document.createElement("div"); u.className="msg u"; u.textContent = text; $("msgs").appendChild(u);
+  const a = document.createElement("div"); a.className="msg a"; a.textContent = "Thinking..."; $("msgs").appendChild(a);
+  turns.push({role:"user", content:text + "\n\n(Remember: keep it the student's own voice, don't invent experiences, and stick to the partner's requirements.)"});
+  while(turns.length > 14) turns.splice(2,2);
+  $("sendBtn").disabled = true;
+  try{
+    const c = new AbortController();
+    const { text: reply } = await sample(turns, { cache:false, signal:c.signal, onText:({text})=>{ a.innerHTML = md(text); } });
+    a.innerHTML = md(reply);
+    turns.push({role:"assistant", content:reply});
+  }catch(e){
+    a.innerHTML = e?.text ? md(e.text) : "";
+    const p = document.createElement("p"); p.className="err"; p.textContent = errText(e); a.appendChild(p);
+    turns.pop();
+  }finally{ $("sendBtn").disabled = false; }
+}
+
+function fullMarkdown(){
+  let out = report;
+  const items = [...$("msgs").children];
+  if(items.length){
+    out += "\n\n# Follow-ups\n";
+    for(let i=1;i<turns.length;i++) if(i>=2) out += turns[i].role==="user" ? `\n## Q: ${turns[i].content.split("\n\n(Remember")[0]}\n` : `\n${turns[i].content}\n`;
+  }
+  return out;
+}
+
+// events
+document.querySelectorAll(".partner").forEach(b=>b.onclick=()=>setPartner(b.dataset.p));
+$("course").onchange = ()=>{ syncCourse(); save(); };
+FIELDS.forEach(f=>$(f).addEventListener("input", save));
+$("format").onchange = save;
+const drop = $("drop");
+drop.onclick = ()=>$("file").click();
+drop.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("file").click(); } };
+drop.ondragover = e=>{ e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = ()=>drop.classList.remove("over");
+drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); };
+$("file").onchange = e=>{ addFiles(e.target.files); e.target.value=""; };
+$("genBtn").onclick = generate;
+$("stopBtn").onclick = ()=>ctl?.abort();
+$("chatForm").onsubmit = e=>{ e.preventDefault(); send($("chatIn").value); };
+$("chatIn").onkeydown = e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send($("chatIn").value); } };
+$("copyBtn").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(fullMarkdown()); $("copyBtn").textContent="Copied"; }
+  catch(e){ $("copyBtn").textContent="Copy unavailable"; }
+  setTimeout(()=>$("copyBtn").textContent="Copy",1800);
+};
+$("dlBtn").onclick = async ()=>{
+  if(!downloads) return;
+  const nm = ($("name").value || "student").trim().replace(/[^\w-]+/g,"-");
+  try{ await downloads.save({filename:`${nm}-${partner}-portfolio-review.md`, data:new Blob([fullMarkdown()],{type:"text/markdown"})}); }
+  catch(e){ if(e?.code!=="declined") $("genStatus").textContent = "The download couldn’t start here."; }
+};
+let resetArmed = null;
+$("resetBtn").onclick = ()=>{
+  const rb = $("resetBtn");
+  if(!resetArmed){
+    rb.textContent = "Click again to clear everything"; rb.classList.add("primary");
+    resetArmed = setTimeout(()=>{ resetArmed = null; rb.textContent = "Start a new student"; rb.classList.remove("primary"); }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null; rb.textContent = "Start a new student"; rb.classList.remove("primary");
+  try{ localStorage.removeItem(STORE); }catch(e){}
+  FIELDS.forEach(f=>{ if(f!=="format") $(f).value=""; });
+  images.forEach(i=>URL.revokeObjectURL(i.url)); images=[]; media=[]; renderThumbs();
+  report=""; turns=[]; $("msgs").innerHTML=""; $("chat").hidden=true; $("copyBtn").hidden=true; $("dlBtn").hidden=true;
+  $("outTitle").textContent="Portfolio review"; $("genStatus").textContent="";
+  docModel=null; tpl=null; imgData=[]; deck=null; lastLays=null; $("docBar").hidden=true; $("editHint").hidden=true; $("pptBtn").hidden=true;
+  $("genStatus").className="status"; $("genStatus").textContent="Cleared. Ready for the next student.";
+  showTab("doc"); window.scrollTo({top:0, behavior:"smooth"});
+  $("pages").innerHTML = `<div class="empty"><h3>No document yet</h3><p>Pick a partner, add the student’s details and upload their work, then press Create portfolio.</p></div>`;
+  $("doc").innerHTML = `<div class="empty"><h3>Nothing reviewed yet</h3><p>Pick a partner, add what you know about the student and upload their work.</p></div>`;
+};
+
+$("docBtn").onclick = createDoc;
+$("shuffleBtn").onclick = reshuffle;
+$("pptBtn").onclick = downloadPPTX;
+$("tabDoc").onclick = ()=>showTab("doc");
+$("tabRev").onclick = ()=>showTab("rev");
+$("pages").addEventListener("input", onDocEdit);
+$("pages").addEventListener("paste", e=>{ if(!e.target.closest("[contenteditable]")) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+try{ new ResizeObserver(()=>scalePages()).observe($("pages")); }catch(e){ window.addEventListener("resize", scalePages); }
+
+load();
+(async ()=>{
+  try{
+    sample = await window.claude?.use("sample");
+    downloads = await window.claude?.use("downloads");
+    if(sample){ const l = await sample.limits().catch(()=>null); imgLimits = l?.images || null; void 0; }
+  }catch(e){}
+  if(!sample){ $("genStatus").textContent = "AI writing is off in this view, so documents are built straight from your notes. Open the page inside Claude for AI-written pages and reviews."; }
+  renderThumbs();
+})();
+
+/* ---------- Portfolio deck generator (PowerPoint) ---------- */
+const SW = 13.333, SH = 7.5, PX = 96, M = 0.6;
+const PALETTES = [
+  {name:"Bottle green and brass", bg:"0F3B2C", ink:"F3E9D2", acc:"C9A24A", soft:"1B4E3B", mut:"BFB49A"},
+  {name:"Oxblood and blush", bg:"F6E3DC", ink:"3E0A13", acc:"8C1C2B", soft:"EBCFC6", mut:"7A4A50"},
+  {name:"Midnight and coral", bg:"0E1B3D", ink:"F4EFE6", acc:"FF7A59", soft:"1E2C55", mut:"A9B0C6"},
+  {name:"Aubergine and ochre", bg:"2E1530", ink:"F2E2C4", acc:"D9A21B", soft:"452346", mut:"C2AFA0"},
+  {name:"Bone and black", bg:"EEEAE3", ink:"000000", acc:"000000", soft:"DDD7CC", mut:"55504A"},
+  {name:"Powder blue and chocolate", bg:"D6E5EF", ink:"3B2417", acc:"7A3E1D", soft:"BED3E2", mut:"5E4A3E"},
+  {name:"Pistachio and raspberry", bg:"E1EAD0", ink:"24261B", acc:"B5154F", soft:"CCDAB3", mut:"555A45"},
+  {name:"Tobacco and lilac", bg:"4E321D", ink:"F4EAF6", acc:"CDAEE4", soft:"634129", mut:"D2BFC4"},
+  {name:"Gallery white and cobalt", bg:"FFFFFF", ink:"111A44", acc:"1F3BD9", soft:"ECEFFA", mut:"5A6283"},
+  {name:"Saffron and ink", bg:"F2B632", ink:"1A1410", acc:"7E1A12", soft:"E5A51C", mut:"4E3A1C"},
+  {name:"Olive and cream", bg:"3D4A2A", ink:"F1ECD9", acc:"E0B455", soft:"4C5A36", mut:"C4C2A8"},
+  {name:"Charcoal and lime", bg:"1E1F22", ink:"F2F2F0", acc:"C6F432", soft:"2C2E33", mut:"A7A9AE"},
+  {name:"Blush and forest", bg:"F7E4E1", ink:"173B2B", acc:"2E6B4D", soft:"EED0CB", mut:"5E6B60"},
+  {name:"Navy and gold", bg:"13213C", ink:"F5EFE0", acc:"D4AF37", soft:"1F3054", mut:"AEB4C2"},
+  {name:"Lavender and plum", bg:"E7E0F2", ink:"2B1838", acc:"6B2E83", soft:"D8CDEA", mut:"5E5070"},
+  {name:"Clay and espresso", bg:"C8643B", ink:"FFF4E6", acc:"2A1A12", soft:"B85733", mut:"F2D3BA"},
+  {name:"Mint and charcoal", bg:"DDF0E6", ink:"1F2A27", acc:"0F7C5A", soft:"C7E5D5", mut:"4E5F59"},
+  {name:"Noir and red", bg:"111111", ink:"F5F5F5", acc:"E2231A", soft:"222222", mut:"A0A0A0"},
+  {name:"Butter and navy", bg:"FBF0C4", ink:"14213D", acc:"2443A8", soft:"F2E3A6", mut:"55597A"},
+  {name:"Slate and peach", bg:"3A4452", ink:"F4EDE6", acc:"FFB38A", soft:"4A5566", mut:"BCC3CD"}
+];
+const PAL_SHORT = ["Brass","Oxblood","Coral","Ochre","Bone","Powder","Pistachio","Lilac","Cobalt","Saffron","Olive","Lime","Forest","Gold","Plum","Clay","Mint","Noir","Butter","Peach"];
+const FONTS = [
+  {name:"Bodoni MT with Calibri", hp:"Bodoni MT", hc:"'Bodoni MT','Bodoni Moda',Didot,serif", hb:true, hw:700, bp:"Calibri", bc:"Calibri,Carlito,sans-serif"},
+  {name:"Georgia with Arial", hp:"Georgia", hc:"Georgia,Gelasio,serif", hb:true, hw:700, bp:"Arial", bc:"Arial,Arimo,sans-serif"},
+  {name:"Rockwell with Calibri", hp:"Rockwell", hc:"Rockwell,'Zilla Slab',serif", hb:true, hw:700, bp:"Calibri", bc:"Calibri,Carlito,sans-serif"},
+  {name:"Garamond with Arial", hp:"Garamond", hc:"Garamond,'EB Garamond',serif", hb:false, hw:400, bp:"Arial", bc:"Arial,Arimo,sans-serif"},
+  {name:"Century Gothic with Georgia", hp:"Century Gothic", hc:"'Century Gothic',Questrial,sans-serif", hb:true, hw:700, up:true, bp:"Georgia", bc:"Georgia,Gelasio,serif"},
+  {name:"Franklin Gothic with Cambria", hp:"Franklin Gothic Demi", hc:"'Franklin Gothic Demi','Libre Franklin',sans-serif", hb:false, hw:600, bp:"Cambria", bc:"Cambria,Caladea,serif"},
+  {name:"Arial Black with Arial", hp:"Arial Black", hc:"'Arial Black','Archivo Black',sans-serif", hb:false, hw:400, up:true, bp:"Arial", bc:"Arial,Arimo,sans-serif"},
+  {name:"Cambria with Calibri", hp:"Cambria", hc:"Cambria,Caladea,serif", hb:true, hw:700, bp:"Calibri", bc:"Calibri,Carlito,sans-serif"},
+  {name:"Gill Sans with Georgia", hp:"Gill Sans MT", hc:"'Gill Sans MT','Gill Sans',Lato,sans-serif", hb:false, hw:400, up:true, bp:"Georgia", bc:"Georgia,Gelasio,serif"},
+  {name:"Times New Roman italic with Arial", hp:"Times New Roman", hc:"'Times New Roman',Tinos,serif", hb:false, hw:400, hi:true, bp:"Arial", bc:"Arial,Arimo,sans-serif"}
+];
+const COVERS = {split:"split cover", bleed:"full-photo cover", mono:"monogram cover", poster:"poster cover", frame:"framed cover"};
+const LAYOUTS = {
+  text:["t-panel","t-left","t-quote"],
+  project:["p-right","p-left","p-card"],
+  process:["i-flank","i-row","i-side"],
+  gallery:{1:["g-big","g-wide"], 2:["g-pair","g-feature"], 3:["g-trio","g-trio-top"]}
+};
+const SHOT_TAGS = ["Software screenshot","Analytics / insights screenshot"];
+const TPL_KEY = "portfolio-assistant-last-template-v2";
+const DZ_KEY = "portfolio-assistant-design-choice-v1";
+const STYLES = [
+  {name:"Atelier", font:0, cover:"split", folio:"fo-a", frame:false},
+  {name:"Gazette", font:1, cover:"poster", folio:"fo-b", frame:false},
+  {name:"Workshop", font:2, cover:"frame", folio:"fo-c", frame:true},
+  {name:"Salon", font:3, cover:"mono", folio:"fo-a", frame:false},
+  {name:"Studio", font:4, cover:"bleed", folio:"fo-b", frame:false},
+  {name:"Manifesto", font:6, cover:"poster", folio:"fo-c", frame:false},
+  {name:"Archive", font:7, cover:"frame", folio:"fo-a", frame:true},
+  {name:"Gallery", font:8, cover:"bleed", folio:"fo-c", frame:false},
+  {name:"Journal", font:9, cover:"split", folio:"fo-b", frame:false},
+  {name:"Bulletin", font:5, cover:"mono", folio:"fo-a", frame:true}
+];
+const isDark = hex => { const n = parseInt(hex,16); return (0.299*(n>>16&255) + 0.587*(n>>8&255) + 0.114*(n&255)) < 128; };
+const DESIGNS = [];
+PALETTES.forEach((P, pal)=>{ for(let k=0;k<5;k++){ const st = (pal + 2*k) % 10, S = STYLES[st];
+  DESIGNS.push({id:"d" + (DESIGNS.length + 1), num:DESIGNS.length + 1, name:`${PAL_SHORT[pal]} ${S.name}`, style:S.name, pal, font:S.font, cover:S.cover, folio:S.folio, frame:S.frame, seed:(pal*31 + st*7 + 11) * 7919, dark:isDark(P.bg)}); } });
+let dzChoice = null;
+try{ dzChoice = localStorage.getItem(DZ_KEY) || null; }catch(e){}
+if(dzChoice && !DESIGNS.some(d=>d.id===dzChoice)) dzChoice = null;
+
+let docModel = null, tpl = null, imgData = [], lastLays = null, deck = null;
+
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const randInt = n => Math.floor(Math.random()*n);
+
+function designTpl(d){ return {id:d.id, pal:d.pal, font:d.font, cover:d.cover, folio:d.folio, frame:d.frame, seed:d.seed}; }
+function newTemplate(last){
+  let d, g = 0;
+  do{ d = DESIGNS[randInt(DESIGNS.length)]; }while(last && (d.id === last.id || d.pal === last.pal || d.font === last.font) && g++ < 50);
+  return designTpl(d);
+}
+function tplName(t){ const d = DESIGNS.find(x=>x.id===t.id); return d ? `Template ${d.num} of ${DESIGNS.length}: ${d.name} (${PALETTES[d.pal].name.toLowerCase()}, ${FONTS[d.font].name}, ${COVERS[d.cover]})` : `Design: ${PALETTES[t.pal].name.toLowerCase()}, ${FONTS[t.font].name}`; }
+function initDesignFilters(){
+  $("dzStyle").innerHTML = `<option value="">All styles</option>` + STYLES.map(x=>`<option>${x.name}</option>`).join("");
+}
+function renderDesigns(){
+  const q = $("dzSearch").value.trim().toLowerCase(), st = $("dzStyle").value, tone = $("dzTone").value;
+  const list = DESIGNS.filter(d => (!st || d.style===st) && (!tone || (tone==="dark") === d.dark) &&
+    (!q || (d.name + " " + PALETTES[d.pal].name + " " + FONTS[d.font].name + " " + COVERS[d.cover] + " " + d.num).toLowerCase().includes(q)));
+  $("dzCount").textContent = `${list.length} of ${DESIGNS.length} templates`;
+  const box = $("dzGrid"); box.innerHTML = "";
+  const mk = (label, sub, pressed, onclick, paint) => { const b = document.createElement("button"); b.type = "button"; b.className = "dz"; b.setAttribute("aria-pressed", String(pressed));
+    b.innerHTML = `<span class="sw"></span><span class="nm"></span>`; paint(b.querySelector(".sw"));
+    b.querySelector(".nm").textContent = label; const sm = document.createElement("small"); sm.textContent = sub; b.querySelector(".nm").appendChild(sm);
+    b.onclick = onclick; box.appendChild(b); };
+  if(!q && !st && !tone) mk("Surprise me", "A new pick each time", !dzChoice, ()=>chooseDesign(null), sw=>{ sw.style.background = "repeating-linear-gradient(135deg,#1B1F3B 0 12px,#A7834B 12px 24px,#F4EDE0 24px 36px)"; });
+  if(!list.length){ const p = document.createElement("p"); p.className = "status"; p.textContent = "No templates match. Clear the search or filters."; box.appendChild(p); }
+  list.forEach(d=>{ const P = PALETTES[d.pal], F = FONTS[d.font];
+    mk(`${d.num}. ${d.name}`, `${d.style}, ${d.dark ? "dark" : "light"}`, dzChoice===d.id, ()=>chooseDesign(d.id), sw=>{
+      sw.style.background = "#" + P.bg;
+      if(d.cover === "split"){ const bar = document.createElement("span"); bar.className = "bar"; bar.style.background = "#" + P.acc; sw.appendChild(bar); }
+      if(d.frame){ const fr = document.createElement("span"); fr.className = "fr"; fr.style.borderColor = "#" + P.acc; sw.appendChild(fr); }
+      const aa = document.createElement("span"); aa.className = "aa"; aa.textContent = "Aa";
+      Object.assign(aa.style, {color:"#" + (d.cover === "split" ? P.ink : P.ink), fontFamily:F.hc, fontWeight:F.hw, fontStyle:F.hi ? "italic" : "normal", marginLeft:d.cover === "split" ? "36%" : "0", textTransform:F.up ? "uppercase" : "none"});
+      const ln = document.createElement("span"); ln.className = "ln"; ln.style.background = "#" + P.acc; if(d.cover === "split") ln.style.marginLeft = "36%";
+      sw.append(aa, ln); });
+  });
+  const cur = DESIGNS.find(d=>d.id===dzChoice);
+  $("dzNow").textContent = cur ? `Selected: ${cur.num}. ${cur.name}. ${PALETTES[cur.pal].name}, ${FONTS[cur.font].name}, ${COVERS[cur.cover]}${cur.frame ? ", framed slides" : ""}.` : "Selected: Surprise me. Each new deck gets a different template.";
+}
+async function chooseDesign(id){
+  dzChoice = id;
+  try{ id ? localStorage.setItem(DZ_KEY, id) : localStorage.removeItem(DZ_KEY); }catch(e){}
+  renderDesigns();
+  if(docModel && id){ tpl = designTpl(DESIGNS.find(d=>d.id===id)); lastLays = layoutsFor(docModel); try{ localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); }catch(e){} await renderDoc(); }
+}
+
+async function loadImg(src){ return await new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = rej; i.src = src; }); }
+async function toDataURL(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await loadImg(url);
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext("2d"); x.fillStyle = "#FFFFFF"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    return {src:c.toDataURL("image/jpeg", .88), ratio:c.width / c.height};
+  }finally{ URL.revokeObjectURL(url); }
+}
+async function cropTo(src, ratio){
+  const img = await loadImg(src), r0 = img.naturalWidth / img.naturalHeight;
+  let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+  if(r0 > ratio){ sw = sh * ratio; sx = (img.naturalWidth - sw) / 2; } else { sh = sw / ratio; sy = (img.naturalHeight - sh) / 2; }
+  const c = document.createElement("canvas"); c.width = Math.round(sw); c.height = Math.round(sh);
+  c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .9);
+}
+
+/* ---------- content ---------- */
+function deckPrompt(sentCount){
+  const P = PARTNERS[partner], n = images.length, course = courseName();
+  const imgs = images.map((im,i)=>`Image ${i+1}: ${im.tag}, ${im.ratio >= 1.15 ? "landscape" : im.ratio <= .87 ? "portrait" : "square"}${im.note ? `. Consultant note: ${im.note}` : ""}${i >= sentCount ? " (not attached, use the note)" : ""}`).join("\n") || "No images uploaded.";
+  const structure = partner === "SAE"
+    ? `Follow the pattern of SAE portfolios that were accepted:
+1. A "text" slide titled like "About me and my work" (or "About me and my content" for content creators): who they are, what they make, where they post, what drives them, and what the portfolio will show. Put their main profile or showreel link in "link".
+2. For EACH project or post, two slides in a row:
+   a. a "project" slide titled with the project's name: what it is, why they made it, the creative choices, the tools used, with its link in "link" and the main image(s) of the outcome;
+   b. a "process" slide titled "<project name>: insights" when the evidence is social media analytics, or "<project name>: process" when it is software or making process. "bullets" holds the key numbers read from analytics screenshots or notes (views, reach, watch time, followers gained), or the process steps with the software and techniques used. "worked" and "improve" give honest analysis. Attach the screenshots here.
+3. A final "text" slide titled like "Summary and why SAE": the patterns they noticed across the projects and why this course is the next step.
+Only use numbers that appear in the images or notes.`
+    : partner === "VCAD"
+    ? `1. A "text" slide titled like "Why I want to study ${course}". This reason is mandatory.
+2. "gallery" slides for the work, where each caption says what that piece means to the student. Use a "process" slide only when there are sketches, steps or screenshots that show how something was made.
+3. A final "text" slide about their future and how the course will help them get there. This is mandatory.`
+    : `1. A short "text" slide introducing the student (under 70 words).
+2. "gallery" slides that let the photos lead, with captions giving a title, the medium and one line about the idea.
+3. Optionally a short closing "text" slide.`;
+  return `You are the creative director of a luxury Italian fashion house, working as both its lead fashion designer and its graphic designer. You are art-directing the words for a student's application portfolio, delivered as a 16:9 PowerPoint deck for a creative university. A layout engine will set your words onto designed slides, so write tight, confident copy and group the images with a curator's eye.
+
+The words must remain the student's own: first person, simple and genuine, the voice of a 16 to 19 year old, never marketing copy and never luxury-brand jargon. Build only from the information below. Do not invent experiences, achievements, skills, projects, numbers, links or software. Where something essential is missing, write a short placeholder in square brackets starting with "ask the student:", for example [ask the student: what did you want viewers to feel?]. Use British English. Do not mention any real fashion brand unless the student named it.
+
+PARTNER REQUIREMENTS
+${P.rules}
+
+STUDENT
+Name: ${$("name").value || "Not given"}
+Course: ${course}
+${P.showFormat ? "Chosen format: " + $("format").value + "\n" : ""}Why they want to study this: ${$("why").value || "Not given"}
+Future goals: ${$("future").value || "Not given"}
+Interests, influences, experience: ${$("interests").value || "Not given"}
+Links: ${$("links").value || "None given"}
+Consultant notes (context only, never quote them): ${$("notes").value || "None"}
+
+IMAGES (${n} in total, numbered in upload order; the attached images follow the same order)
+${imgs}
+
+AUDIO AND VIDEO (cannot be viewed here; use the names and notes only, and never describe their content)
+${mediaList()}
+
+DECK STRUCTURE
+${structure}
+Use every image number from 1 to ${n} exactly once. Image limits per slide: project 1 to 2, process 1 to 3, gallery 1 to 3, text 0. Keep images from the same project together and in order. Between 3 and 14 slides, not counting the cover.
+
+LENGTH LIMITS (the slides are designed around these)
+text body: at most 150 words, paragraphs separated by a blank line; pull: at most 14 words taken from the body
+project body: at most 110 words
+process bullets: 3 to 8 items, each at most 12 words; worked and improve: at most 40 words each
+gallery body: at most 35 words; captions: at most 16 words
+titles: at most 7 words, no full stop
+
+Reply with only a JSON object:
+{"coverTitle":"2 to 6 words, a title for the portfolio drawn from the student's own interests",
+ "coverLine":"one first-person sentence, at most 16 words",
+ "slides":[
+  {"kind":"text","title":"","pull":"","body":"","link":""},
+  {"kind":"project","title":"","body":"","link":"","images":[{"n":1,"caption":""}]},
+  {"kind":"process","title":"","bullets":[""],"worked":"","improve":"","images":[{"n":2,"caption":""}]},
+  {"kind":"gallery","title":"","body":"","images":[{"n":3,"caption":""}]}
+ ]}`;
+}
+
+function rawModel(){
+  const course = courseName(), ph = q => `[ask the student: ${q}]`, real = course !== "Not specified";
+  const firstLink = ($("links").value.match(/https?:\/\/\S+/) || [""])[0];
+  const slides = [{kind:"text", title:real ? `Why I want to study ${course}` : "About me", pull:"", body:$("why").value.trim() || ph("why do you want to study this course?"), link:firstLink}];
+  for(let i=0;i<images.length;i+=2){
+    slides.push({kind:"gallery", title:i === 0 ? "My work" : "My work, continued", body:"", images:images.slice(i, i+2).map((im,k)=>({n:i+k+1, caption:im.note || ph("what is this piece and what does it mean to you?")}))});
+  }
+  slides.push({kind:"text", title:"Looking ahead", pull:"", body:$("future").value.trim() || ph("how will this course help your future?"), link:""});
+  return {coverTitle:real ? course : "Portfolio", coverLine:ph("one sentence that sums up you as a creative"), slides};
+}
+
+function cleanModel(m){
+  const n = images.length, used = new Set(), S = v => String(v ?? "").trim();
+  const out = {coverTitle:S(m?.coverTitle) || "Portfolio", coverLine:S(m?.coverLine), slides:[]};
+  const lim = {project:2, process:3, gallery:3};
+  for(const s of (Array.isArray(m?.slides) ? m.slides : [])){
+    if(!s) continue;
+    const kind = ["text","project","process","gallery"].includes(s.kind) ? s.kind : "text";
+    const imgs = (Array.isArray(s.images) ? s.images : []).map(x=>({n:parseInt(x?.n,10), caption:S(x?.caption)}))
+      .filter(x=>x.n >= 1 && x.n <= n && !used.has(x.n)).slice(0, lim[kind] || 0);
+    imgs.forEach(x=>used.add(x.n));
+    const base = {kind, title:S(s.title), body:S(s.body), pull:S(s.pull), link:S(s.link), bullets:(Array.isArray(s.bullets) ? s.bullets : []).map(S).filter(Boolean).slice(0,9), worked:S(s.worked), improve:S(s.improve), images:imgs};
+    if(kind !== "text" && !imgs.length){ base.kind = "text"; }
+    if(base.kind === "process" && !base.bullets.length && base.body) base.bullets = [base.body];
+    out.slides.push(base);
+  }
+  const rest = [];
+  for(let i=1;i<=n;i++) if(!used.has(i)) rest.push({n:i, caption:images[i-1].note || "[ask the student: what is this piece and what does it mean to you?]"});
+  for(let i=0;i<rest.length;i+=3) out.slides.push({kind:"gallery", title:i === 0 ? "More work" : "More work, continued", body:"", pull:"", link:"", bullets:[], worked:"", improve:"", images:rest.slice(i,i+3)});
+  if(!out.slides.length) out.slides.push({kind:"text", title:"About me", body:"[ask the student: tell us about yourself]", pull:"", link:"", bullets:[], worked:"", improve:"", images:[]});
+  return out;
+}
+
+/* ---------- layout engine: one spec drives the preview and the .pptx ---------- */
+function layoutsFor(m){
+  const r = rng(tpl.seed), out = [], last = {};
+  const pick = (opts, key) => { let p; let g = 0; do{ p = opts[Math.floor(r() * opts.length)]; }while(p === last[key] && opts.length > 1 && g++ < 20); last[key] = p; return p; };
+  m.slides.forEach(s=>{
+    if(s.kind === "gallery") out.push(pick(LAYOUTS.gallery[Math.min(3, s.images.length)], "g" + Math.min(3, s.images.length)));
+    else out.push(pick(LAYOUTS[s.kind], s.kind));
+  });
+  return out;
+}
+
+function E(){ return []; }
+function T(o){ return Object.assign({t:"text", font:"b", size:15, min:11, color:"ink", align:"left", valign:"top", kind:"paras"}, o); }
+function imgEl(n, x, y, w, h, mode, panel){
+  const d = imgData[n - 1]; if(!d) return [];
+  const els = [];
+  const shot = SHOT_TAGS.includes(images[n - 1]?.tag);
+  const md = mode === "cover" && !shot ? "cover" : "contain";
+  if(md === "contain"){
+    if(panel !== false) els.push({t:"rect", x, y, w, h, fill:"soft"});
+    const pad = panel === false ? 0 : Math.min(.22, Math.min(w, h) * .05);
+    const bw = w - 2*pad, bh = h - 2*pad, r = d.ratio;
+    let iw = bw, ih = bw / r; if(ih > bh){ ih = bh; iw = bh * r; }
+    els.push({t:"img", n, x:x + (w - iw)/2, y:y + (h - ih)/2, w:iw, h:ih, mode:"fit"});
+  }else els.push({t:"img", n, x, y, w, h, mode:"cover"});
+  return els;
+}
+function capEl(i, j, x, y, w, h){ return T({x, y, w, h, k:`slides.${i}.images.${j}.caption`, size:11, min:9, color:"mut", kind:"plain"}); }
+function titleEl(i, x, w){ return T({x:x ?? M, y:.5, w:w ?? (SW - 2*M), h:.85, k:`slides.${i}.title`, font:"d", size:30, min:20, kind:"title", valign:"middle"}); }
+function linkEl(i, s, x, y, w){ return s.link ? [T({x, y, w, h:.36, k:`slides.${i}.link`, size:11.5, min:9, color:"acc", kind:"link"})] : []; }
+function analysisEls(i, s, x, y, w, h, stacked){
+  const els = [{t:"rect", x, y, w, h, fill:"soft"}], p = .2;
+  const parts = [["What worked","worked"],["To improve","improve"]].filter(([,k])=>s[k]);
+  if(!parts.length) return [];
+  if(stacked){
+    const hh = (h - p*2 - .15*(parts.length - 1)) / parts.length;
+    parts.forEach(([lab,k],q)=>els.push(T({x:x + p, y:y + p + q*(hh + .15), w:w - 2*p, h:hh, k:`slides.${i}.${k}`, label:lab, size:12.5, min:9.5, kind:"labelled"})));
+  }else{
+    const ww = (w - p*2 - .3*(parts.length - 1)) / parts.length;
+    parts.forEach(([lab,k],q)=>els.push(T({x:x + p + q*(ww + .3), y:y + p, w:ww, h:h - 2*p, k:`slides.${i}.${k}`, label:lab, size:12.5, min:9.5, kind:"labelled"})));
+  }
+  return els;
+}
+
+function coverSpec(m){
+  const name = m.meta.name || "Student name", first = images.findIndex(im=>im.tag === "Final piece");
+  const ci = imgData.length ? (first >= 0 ? first : 0) + 1 : 0;
+  let c = tpl.cover; if(!ci && c !== "poster" && c !== "mono") c = "mono";
+  const meta = (m.meta.course ? m.meta.course + "\n" : "") + `Portfolio for ${m.meta.partner}, ${m.meta.year}`;
+  const nm = o => T(Object.assign({text:name, font:"d", kind:"title", min:28}, o));
+  const ti = o => T(Object.assign({k:"coverTitle", font:"d", size:20, min:14, color:"acc", kind:"title"}, o));
+  const li = o => T(Object.assign({k:"coverLine", size:15, min:11, kind:"plain"}, o));
+  const me = o => T(Object.assign({text:meta, size:11, min:9, color:"mut", kind:"plain", fixed:true}, o));
+  const els = [];
+  if(c === "split"){
+    els.push({t:"rect", x:0, y:0, w:5.6, h:SH, fill:"acc"});
+    els.push(nm({x:.7, y:.8, w:4.3, h:3.6, size:58, color:"bg", valign:"bottom"}), ti({x:.7, y:4.6, w:4.3, h:.55, color:"bg"}), li({x:.7, y:5.2, w:4.3, h:1, color:"bg"}), me({x:.7, y:6.45, w:4.3, h:.6, color:"bg"}));
+    els.push(...imgEl(ci, 5.6, 0, SW - 5.6, SH, "cover"));
+  }else if(c === "bleed"){
+    els.push(...imgEl(ci, 0, 0, SW, SH, "cover", false));
+    els.push({t:"rect", x:0, y:4.25, w:SW, h:SH - 4.25, fill:"bg", alpha:12});
+    els.push(nm({x:.7, y:4.45, w:SW - 1.4, h:1.25, size:56, valign:"bottom"}), ti({x:.7, y:5.8, w:7.6, h:.5}), li({x:.7, y:6.3, w:7.6, h:.75}), me({x:SW - 4.4, y:6.4, w:3.7, h:.6, align:"right"}));
+  }else if(c === "mono"){
+    const ini = name.trim().split(/\s+/).filter(Boolean), mono = ini.length ? (ini[0][0] + (ini.length > 1 ? ini[ini.length-1][0] : "")).toUpperCase() : "P";
+    els.push(T({text:mono, x:1, y:.55, w:SW - 2, h:2.9, font:"d", size:150, min:80, color:"acc", align:"center", valign:"bottom", kind:"title", fixed:true}));
+    els.push(nm({x:1, y:3.6, w:SW - 2, h:.95, size:40, align:"center", valign:"middle"}), ti({x:1, y:4.6, w:SW - 2, h:.55, align:"center"}), li({x:2.6, y:5.2, w:SW - 5.2, h:.8, align:"center", color:"mut"}), me({x:1, y:6.4, w:SW - 2, h:.6, align:"center"}));
+  }else if(c === "poster"){
+    els.push(nm({x:.6, y:.5, w:ci ? 8.3 : SW - 1.2, h:4.6, size:96}));
+    if(ci) els.push(...imgEl(ci, 9.35, .6, 3.4, 4.5, "cover"));
+    els.push(ti({x:.6, y:5.3, w:7.8, h:.55}), li({x:.6, y:5.85, w:7.8, h:.75}), me({x:ci ? 9.35 : .6, y:6.5, w:3.4, h:.6}));
+  }else{
+    els.push({t:"rect", x:7.25, y:1.05, w:5.3, h:5.6, line:"acc"});
+    els.push(...imgEl(ci, 6.95, .75, 5.3, 5.6, "cover"));
+    els.push(nm({x:.7, y:.9, w:5.7, h:3.3, size:54, valign:"bottom"}), ti({x:.7, y:4.35, w:5.7, h:.55}), li({x:.7, y:4.95, w:5.7, h:1}), me({x:.7, y:6.3, w:5.7, h:.6}));
+  }
+  return {cover:true, els};
+}
+
+function slideSpec(m, i, lay, num){
+  const s = m.slides[i], els = [];
+  const body = (o) => T(Object.assign({k:`slides.${i}.body`, size:15, min:11}, o));
+  const cw = SW - 2*M;
+  if(s.kind === "text"){
+    if(!s.pull && s.body.length > 160 && !/\[ask the student/i.test(s.body)) s.pull = (s.body.split(/(?<=[.!?])\s/)[0] || "").slice(0, 110);
+    const hasPull = !!s.pull;
+    if(lay === "t-panel"){
+      els.push({t:"rect", x:8.75, y:0, w:SW - 8.75, h:SH, fill:"soft"});
+      els.push(titleEl(i, M, 7.6), body({x:M, y:1.55, w:7.6, h:s.link ? 4.75 : 5.2}), ...linkEl(i, s, M, 6.45, 7.6));
+      if(hasPull) els.push(T({x:9.2, y:1.1, w:SW - 9.2 - .6, h:5.3, k:`slides.${i}.pull`, font:"d", size:28, min:16, color:"acc", valign:"middle", kind:"title"}));
+    }else if(lay === "t-left"){
+      els.push(T({x:M, y:.9, w:4.3, h:3.3, k:`slides.${i}.title`, font:"d", size:40, min:22, kind:"title", valign:"bottom"}));
+      if(hasPull) els.push(T({x:M, y:4.5, w:4.3, h:2.0, k:`slides.${i}.pull`, font:"d", size:17, min:12, color:"acc", kind:"title"}));
+      els.push({t:"rect", x:5.35, y:.9, w:.04, h:5.6, fill:"acc"});
+      els.push(body({x:5.85, y:.9, w:SW - 5.85 - M, h:s.link ? 5.1 : 5.6}), ...linkEl(i, s, 5.85, 6.15, SW - 5.85 - M));
+    }else{
+      els.push(titleEl(i));
+      const by = hasPull ? 3.25 : 1.55;
+      if(hasPull) els.push(T({x:M, y:1.5, w:cw, h:1.5, k:`slides.${i}.pull`, font:"d", size:26, min:16, color:"acc", kind:"title"}));
+      els.push(body({x:M, y:by, w:9.2, h:(s.link ? 6.2 : 6.65) - by, size:14.5}), ...linkEl(i, s, M, 6.3, 9.2));
+    }
+  }else if(s.kind === "project"){
+    const n = s.images.length, imgs = (x, y, w, h, mode) => {
+      if(n === 1) return imgEl(s.images[0].n, x, y, w, h, mode);
+      const gap = .2, hh = (h - gap) / 2;
+      return [...imgEl(s.images[0].n, x, y, w, hh, mode), ...imgEl(s.images[1].n, x, y + hh + gap, w, hh, mode)];
+    };
+    if(lay === "p-right"){
+      els.push(titleEl(i, M, 7.0), body({x:M, y:1.55, w:7.0, h:s.link ? 4.7 : 5.2, size:14.5}), ...linkEl(i, s, M, 6.4, 7.0));
+      els.push(...imgs(8.2, 0, SW - 8.2, SH, "cover"));
+    }else if(lay === "p-left"){
+      els.push(...imgs(0, 0, 5.15, SH, "cover"));
+      const x = 5.75, w = SW - x - M;
+      els.push(titleEl(i, x, w), body({x, y:1.55, w, h:s.link ? 4.7 : 5.2, size:14.5}), ...linkEl(i, s, x, 6.4, w));
+    }else{
+      els.push(titleEl(i), body({x:M, y:1.55, w:6.6, h:s.link ? 4.7 : 5.2, size:14.5}), ...linkEl(i, s, M, 6.4, 6.6));
+      els.push({t:"rect", x:7.95, y:1.75, w:4.75, h:4.9, line:"acc"});
+      els.push(...imgs(7.7, 1.5, 4.75, 4.9, "contain"));
+    }
+  }else if(s.kind === "process"){
+    const n = s.images.length, hasA = s.worked || s.improve;
+    const bul = (x, y, w, h) => T({x, y, w, h, k:`slides.${i}.bullets`, size:13.5, min:10, kind:"bullets"});
+    els.push(titleEl(i));
+    if(lay === "i-flank"){
+      const top = 1.5, h = hasA ? 3.65 : 5.1, iw = 3.0;
+      els.push(...imgEl(s.images[0].n, M, top, iw, h, "contain"));
+      let bx = M + iw + .4, bw = cw - iw - .4;
+      if(n >= 2){ els.push(...imgEl(s.images[1].n, SW - M - iw, top, iw, h, "contain")); bw -= iw + .4; }
+      els.push(bul(bx, top, bw, h));
+      if(n === 3) els.push(...imgEl(s.images[2].n, bx + bw - 2.2, top + h - 1.6, 2.2, 1.6, "contain"));
+      if(hasA) els.push(...analysisEls(i, s, M, 5.4, cw, 1.3, false));
+    }else if(lay === "i-row"){
+      const top = 1.5, h = 2.55, gap = .3, iw = (cw - gap*(n - 1)) / n;
+      s.images.forEach((x,k)=>els.push(...imgEl(x.n, M + k*(iw + gap), top, iw, h, "contain")));
+      els.push(bul(M, 4.35, hasA ? 6.3 : cw, 2.35));
+      if(hasA) els.push(...analysisEls(i, s, 7.25, 4.3, SW - 7.25 - M, 2.45, true));
+    }else{
+      const iw = 6.3, top = 1.5, h = 5.15, gap = .2;
+      if(n === 1) els.push(...imgEl(s.images[0].n, M, top, iw, h, "contain"));
+      else{ const hh = (h - gap) / 2; els.push(...imgEl(s.images[0].n, M, top, iw, hh, "contain"));
+        if(n === 2) els.push(...imgEl(s.images[1].n, M, top + hh + gap, iw, hh, "contain"));
+        else{ const ww = (iw - gap) / 2; els.push(...imgEl(s.images[1].n, M, top + hh + gap, ww, hh, "contain"), ...imgEl(s.images[2].n, M + ww + gap, top + hh + gap, ww, hh, "contain")); } }
+      const x = M + iw + .45, w = SW - x - M;
+      els.push(bul(x, top, w, hasA ? 2.7 : h));
+      if(hasA) els.push(...analysisEls(i, s, x, 4.35, w, 2.3, true));
+    }
+  }else{
+    const n = s.images.length, hasB = !!s.body;
+    els.push(titleEl(i));
+    if(lay === "g-big"){
+      els.push(...imgEl(s.images[0].n, M, 1.5, 7.7, 5.2, "contain"));
+      const x = 8.75, w = SW - x - M;
+      if(hasB) els.push(body({x, y:1.5, w, h:3.3, size:15}));
+      els.push(capEl(i, 0, x, hasB ? 5.05 : 1.5, w, hasB ? 1.6 : 5.2));
+      els[els.length - 1].size = 13;
+    }else if(lay === "g-wide"){
+      els.push(...imgEl(s.images[0].n, M, 1.5, cw, 4.0, "contain"));
+      els.push(capEl(i, 0, M, 5.75, hasB ? 4.6 : cw, .95));
+      if(hasB) els.push(body({x:5.6, y:5.75, w:SW - 5.6 - M, h:1.0, size:13, min:10}));
+    }else if(lay === "g-pair" || lay === "g-trio" || lay === "g-trio-top"){
+      const gap = .35, iw = (cw - gap*(n - 1)) / n, bTop = lay === "g-trio-top" && hasB;
+      const iy = bTop ? 2.35 : 1.5, ih = hasB && !bTop ? 3.75 : (bTop ? 3.6 : 4.5);
+      if(bTop) els.push(body({x:M, y:1.45, w:cw, h:.75, size:13.5, min:10}));
+      s.images.forEach((x,k)=>{ els.push(...imgEl(x.n, M + k*(iw + gap), iy, iw, ih, "contain")); els.push(capEl(i, k, M + k*(iw + gap), iy + ih + .12, iw, .6)); });
+      if(hasB && !bTop) els.push(body({x:M, y:6.05, w:cw, h:.75, size:13.5, min:10}));
+    }else{
+      els.push(...imgEl(s.images[0].n, M, 1.5, 7.3, 4.55, "contain"), capEl(i, 0, M, 6.17, 7.3, .6));
+      const x = 8.3, w = SW - x - M;
+      els.push(...imgEl(s.images[1].n, x, 1.5, w, 2.6, "contain"), capEl(i, 1, x, 4.22, w, .55));
+      if(hasB) els.push(body({x, y:4.95, w, h:1.8, size:13.5, min:10}));
+    }
+  }
+  return {cover:false, num, els};
+}
+
+function buildDeck(m){
+  const lays = layoutsFor(m), slides = [coverSpec(m)];
+  m.slides.forEach((s,i)=>slides.push(slideSpec(m, i, lays[i], i + 2)));
+  slides.forEach(sl=>{
+    if(sl.cover) return;
+    const covered = (x, w) => sl.els.some(e=>(e.t === "img" || (e.t === "rect" && e.fill)) && e.y < SH - .15 && e.y + e.h > SH - .45 && e.x < x + w && e.x + e.w > x);
+    const spots = [[M, 3.2, "left"], [SW - M - 3.2, 3.2, "right"], [SW/2 - 1.6, 3.2, "center"]];
+    const free = spots.filter(([x,w])=>!covered(x, w));
+    const put = (txt, pref, o) => { const sp = free.find(f=>f[2] === pref) || free[0]; if(!sp) return; free.splice(free.indexOf(sp), 1);
+      sl.els.push(T(Object.assign({text:txt, x:sp[0], y:SH - .45, w:sp[1], h:.3, size:10, min:8, color:"mut", align:sp[2], kind:"plain", fixed:true}, o))); };
+    if(tpl.folio === "fo-a"){ put(m.meta.name || "", "left"); put(String(sl.num), "right"); }
+    else if(tpl.folio === "fo-b") put(`${sl.num}`, "left", {color:"acc", font:"d", size:12});
+    else put(String(sl.num), "center");
+  });
+  if(tpl.frame) slides.forEach(sl=>sl.els.push({t:"rect", x:.2, y:.2, w:SW - .4, h:SH - .4, line:"acc"}));
+  return {lays, slides};
+}
+
+/* ---------- preview ---------- */
+function getPath(o, path){ return path.split(".").reduce((a,k)=>a == null ? a : a[k], o); }
+function setPath(obj, path, val){ const ks = path.split("."); let o = obj; for(let i=0;i<ks.length-1;i++){ o = o?.[ks[i]]; if(o == null) return; } o[ks[ks.length-1]] = val; }
+function phHTML(s){ return esc(String(s || "")).replace(/\[(ask the student[^\]]*)\]/gi, '<mark class="ph">[$1]</mark>'); }
+function textOf(el){ return el.k ? getPath(docModel, el.k) : el.text; }
+const col = c => "#" + (PALETTES[tpl.pal][c] || c);
+function rgba(hex, alpha){ const n = parseInt(hex, 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${1 - alpha/100})`; }
+
+function elHTML(el, si, ei){
+  const F = FONTS[tpl.font], box = `left:${el.x*PX}px;top:${el.y*PX}px;width:${el.w*PX}px;height:${el.h*PX}px`;
+  if(el.t === "rect") return el.line ? `<div class="el" style="${box};border:1.25pt solid ${col(el.line)}"></div>` : `<div class="el" style="${box};background:${el.alpha ? rgba(PALETTES[tpl.pal][el.fill], el.alpha) : col(el.fill)}"></div>`;
+  if(el.t === "img") return `<div class="el im" style="${box};background-image:url('${imgData[el.n - 1].src}');background-size:${el.mode === "cover" ? "cover" : "100% 100%"}"></div>`;
+  const disp = el.font === "d";
+  const st = `${box};font-family:${disp ? F.hc : F.bc};font-size:${el.size}pt;color:${col(el.color)};text-align:${el.align};justify-content:${{top:"flex-start",middle:"center",bottom:"flex-end"}[el.valign]};line-height:${disp ? 1.08 : 1.3};${disp ? `font-weight:${F.hw};${F.hi ? "font-style:italic;" : ""}${F.up ? "text-transform:uppercase;" : ""}` : ""}`;
+  const id = `data-id="${si}.${ei}"`, ed = el.k && !el.fixed ? ` contenteditable="true" data-k="${el.k}"` : "";
+  const v = textOf(el);
+  let inner;
+  if(el.kind === "bullets") inner = `<ul${ed}>${(v || []).map(b=>`<li>${phHTML(b)}</li>`).join("") || "<li></li>"}</ul>`;
+  else if(el.kind === "labelled") inner = `<p><b style="color:${col("acc")}">${el.label}: </b><span${ed}>${phHTML(v)}</span></p>`;
+  else if(el.kind === "paras") inner = `<div${ed}>${(String(v || "").split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean).map(p=>`<p>${phHTML(p)}</p>`).join("")) || "<p></p>"}</div>`;
+  else if(el.kind === "link") inner = `<p${ed} class="lnk">${esc(v || "")}</p>`;
+  else inner = `<p${ed}>${el.fixed ? esc(v || "").replace(/\n/g,"<br>") : phHTML(v)}</p>`;
+  return `<div class="el tx k-${el.kind}" ${id} style="${st}">${inner}</div>`;
+}
+
+function fitEl(node){
+  const [si, ei] = node.dataset.id.split(".").map(Number), el = deck.slides[si].els[ei];
+  let fs = el.base ?? el.size; el.base = fs;
+  node.style.fontSize = fs + "pt";
+  const tight = el.font === "d", inner = node.firstElementChild;
+  const lim = () => node.clientHeight * (tight ? 1.0 : .92) + (tight ? fs * .2 : 0);
+  let g = 0;
+  while((inner.offsetHeight > lim() || inner.scrollWidth > node.clientWidth + 1) && fs > el.min && g++ < 120){ fs -= fs > 30 ? 2 : .5; node.style.fontSize = fs + "pt"; }
+  el.size = fs;
+}
+async function fitAll(){
+  try{
+    const F = FONTS[tpl.font], fam = s => s.split(",").map(x=>x.replace(/'/g,"").trim());
+    await Promise.all([...fam(F.hc).slice(0,2).map(f=>document.fonts.load(`${F.hw} 40px "${f}"`)), ...fam(F.bc).slice(0,2).flatMap(f=>[document.fonts.load(`400 15px "${f}"`), document.fonts.load(`700 15px "${f}"`)])]);
+  }catch(e){}
+  $("pages").querySelectorAll(".tx").forEach(fitEl);
+}
+function scalePages(){
+  const box = $("pages"); if(!box) return;
+  const w = Math.min(820, box.clientWidth - 40), s = Math.max(.15, w / 1280);
+  box.querySelectorAll(".pagebox").forEach(pb=>{ pb.style.width = 1280*s + "px"; pb.style.height = 720*s + "px"; pb.firstElementChild.style.transform = `scale(${s})`; });
+}
+async function renderDoc(){
+  deck = buildDeck(docModel);
+  const P = PALETTES[tpl.pal];
+  $("pages").innerHTML = deck.slides.map((sl,si)=>`<div class="pagebox"><div class="sl" style="background:#${P.bg}">${sl.els.map((el,ei)=>elHTML(el, si, ei)).join("")}</div></div>`).join("");
+  scalePages();
+  $("tplName").textContent = tplName(tpl);
+  await fitAll();
+}
+
+let fitTimer = null;
+function onDocEdit(e){
+  const ed = e.target.closest("[data-k]"); if(!ed || !docModel) return;
+  let v;
+  if(ed.tagName === "UL") v = [...ed.querySelectorAll("li")].map(li=>li.innerText.trim()).filter(Boolean);
+  else if(ed.querySelector("p")) v = [...ed.querySelectorAll("p")].map(p=>p.innerText.trim()).filter(Boolean).join("\n\n");
+  else v = ed.innerText.trim();
+  setPath(docModel, ed.dataset.k, v);
+  const node = ed.closest(".tx");
+  clearTimeout(fitTimer); fitTimer = setTimeout(()=>{ if(node) fitEl(node); }, 250);
+}
+
+/* ---------- generate ---------- */
+function pickTemplate(){
+  if(dzChoice){ const d = DESIGNS.find(x=>x.id===dzChoice); if(d){ tpl = designTpl(d); lastLays = layoutsFor(docModel); return; } }
+  let prev = tpl;
+  if(!prev){ try{ prev = JSON.parse(localStorage.getItem(TPL_KEY) || "null"); }catch(e){} }
+  let best = null, bestSame = Infinity;
+  for(let i=0;i<24;i++){
+    tpl = newTemplate(prev);
+    const lays = layoutsFor(docModel), same = lastLays ? lays.filter((l,k)=>l === lastLays[k]).length : 0;
+    if(same < bestSame){ best = tpl; bestSame = same; }
+    if(same <= Math.floor(lays.length / 4)) break;
+  }
+  tpl = best; lastLays = layoutsFor(docModel);
+  try{ localStorage.setItem(TPL_KEY, JSON.stringify(tpl)); }catch(e){}
+}
+function docStatus(t, bad){ $("genStatus").className = bad ? "status err" : "status"; $("genStatus").textContent = t; }
+
+async function createDoc(){
+  if(!partner){ docStatus("Choose a partner university first.", true); return; }
+  showTab("doc");
+  $("docBtn").disabled = true; $("genBtn").disabled = true; $("stopBtn").hidden = false;
+  ctl = new AbortController();
+  $("docBar").hidden = true; $("editHint").hidden = true;
+  $("pages").innerHTML = `<div class="empty"><h3>Designing the portfolio...</h3><p>Writing the slides and setting them in a new design. This can take up to a minute.</p></div>`;
+  docStatus("Preparing images...");
+  try{
+    imgData = [];
+    for(const im of images){ if(!im.data) im.data = await toDataURL(im.file); im.ratio = im.data.ratio; imgData.push(im.data); }
+    let m, usedAI = false;
+    if(sample){
+      docStatus("Writing the slides...");
+      const sentCount = imgLimits ? Math.min(images.length, imgLimits.maxCount) : 0;
+      const opts = {signal:ctl.signal, cache:false};
+      if(sentCount) opts.images = images.slice(0, sentCount).map(i=>i.file);
+      m = await sample.json(deckPrompt(sentCount), opts); usedAI = true;
+    }else m = rawModel();
+    docModel = cleanModel(m);
+    if(media.length){
+      docModel.slides.push({kind:"text", title:"Audio and video", pull:"", link:"", bullets:[], worked:"", improve:"", images:[],
+        body:media.map((x,i)=>`${i+1}. ${x.file.name} (${x.kind.toLowerCase()})${x.note ? ": " + x.note : ""}`).join("\n")});
+    }
+    docModel.meta = {name:$("name").value.trim(), course:courseName() === "Not specified" ? "" : courseName(), partner, year:new Date().getFullYear()};
+    pickTemplate();
+    await renderDoc();
+    $("docBar").hidden = false; $("editHint").hidden = false; $("pptBtn").hidden = false;
+    $("docTitle").textContent = `${docModel.meta.name || "Student"}: ${partner} portfolio, ${deck.slides.length} slides`;
+    const ph = $("pages").querySelectorAll(".ph").length;
+    docStatus((usedAI ? "Portfolio ready." : "Portfolio built from your notes, without AI writing.") + (ph ? ` ${ph} highlighted gap${ph > 1 ? "s" : ""} still need the student’s answer.` : "") + " Press Create again for a fresh design and new wording, or New design to keep the wording.");
+  }catch(e){
+    if(e?.code === "cancelled") docStatus("Stopped.");
+    else docStatus(e?.code === "invalid_json" ? "The slides came back in the wrong shape. Press Create portfolio to try again." : errText(e), true);
+    if(!docModel) $("pages").innerHTML = `<div class="empty"><h3>No portfolio yet</h3><p>Fill in what you can, then press Create portfolio.</p></div>`;
+    else await renderDoc();
+  }finally{ $("docBtn").disabled = false; $("genBtn").disabled = false; $("stopBtn").hidden = true; }
+}
+async function reshuffle(){
+  if(!docModel) return;
+  if(dzChoice){ dzChoice = null; try{ localStorage.removeItem(DZ_KEY); }catch(e){} }
+  pickTemplate(); renderDesigns(); await renderDoc();
+}
+
+/* ---------- PowerPoint export ---------- */
+function runsFor(el, upper){
+  const v = textOf(el), up = s => upper ? String(s).toUpperCase() : String(s);
+  if(el.kind === "bullets") return (v || []).map((b,k,a)=>({text:b, options:{bullet:{indent:15}, paraSpaceAfter:4, breakLine:k < a.length - 1}}));
+  if(el.kind === "labelled") return [{text:el.label + ": ", options:{bold:true, color:PALETTES[tpl.pal].acc}}, {text:String(v || "")}];
+  if(el.kind === "paras"){ const ps = String(v || "").split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean); return ps.map((p,k)=>({text:p, options:{paraSpaceAfter:8, breakLine:k < ps.length - 1}})); }
+  if(el.kind === "link"){ const u = String(v || "").trim(); const url = /^https?:\/\//i.test(u) ? u : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? "https://" + u : ""); return [{text:u, options:url ? {hyperlink:{url}} : {}}]; }
+  return [{text:up(v || "")}];
+}
+function loadScript(src){ return new Promise(res=>{ const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); }); }
+async function downloadPPTX(){
+  if(!docModel) return;
+  if(!downloads){ try{ downloads = await window.claude?.use("downloads"); }catch(e){} }
+  if(!downloads){ docStatus("Saving files isn’t available in this view. Open the Portfolio Assistant on claude.ai in Chrome, Edge or Safari on a computer, then press Download PowerPoint again. Your slides stay on screen until you leave the page.", true); return; }
+  const n = $("pages").querySelectorAll(".ph").length;
+  if(!window.PptxGenJS){
+    docStatus("Loading the PowerPoint tool...");
+    await loadScript("pptxgen.bundle.js");
+    if(!window.PptxGenJS) await loadScript("https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js");
+    if(!window.PptxGenJS){ docStatus("The PowerPoint tool couldn’t load. Reload the page and try again. If it keeps happening, your network may be blocking it: try another connection.", true); return; }
+  }
+  const btn = $("pptBtn"); btn.disabled = true; btn.textContent = "Making PowerPoint...";
+  try{
+    const P = PALETTES[tpl.pal], F = FONTS[tpl.font], pres = new window.PptxGenJS();
+    pres.layout = "LAYOUT_WIDE";
+    pres.title = `${docModel.meta.name || "Student"} portfolio`; pres.author = docModel.meta.name || "";
+    pres.theme = {headFontFace:F.hp, bodyFontFace:F.bp};
+    const cache = {};
+    for(const [si, sl] of deck.slides.entries()){
+      docStatus(`Making PowerPoint: slide ${si + 1} of ${deck.slides.length}...`);
+      const s = pres.addSlide(); s.background = {color:P.bg};
+      for(const [ei, el] of sl.els.entries()){
+        const name = `s${si+1}-${el.t}-${ei}`;
+        if(el.t === "rect"){
+          if(el.line) s.addShape(pres.shapes.RECTANGLE, {x:el.x, y:el.y, w:el.w, h:el.h, fill:{type:"none"}, line:{color:P[el.line], width:1.25}, objectName:name});
+          else s.addShape(pres.shapes.RECTANGLE, {x:el.x, y:el.y, w:el.w, h:el.h, fill:{color:P[el.fill], transparency:el.alpha || 0}, line:{type:"none"}, objectName:name});
+        }else if(el.t === "img"){
+          let data = imgData[el.n - 1].src;
+          if(el.mode === "cover"){ const key = el.n + ":" + (el.w/el.h).toFixed(3); data = cache[key] || (cache[key] = await cropTo(data, el.w / el.h)); }
+          const cap = docModel.slides.flatMap(x=>x.images).find(x=>x.n === el.n)?.caption || "Student work";
+          s.addImage({data:data.replace(/^data:/, ""), x:el.x, y:el.y, w:el.w, h:el.h, altText:cap.replace(/\[ask the student[^\]]*\]/gi, "").trim() || "Student work", objectName:name});
+        }else{
+          const disp = el.font === "d";
+          s.addText(runsFor(el, disp && F.up), {x:el.x, y:el.y, w:el.w, h:el.h, isTextBox:true, margin:0, fontFace:disp ? F.hp : F.bp, fontSize:el.size,
+            bold:disp ? F.hb : false, italic:disp ? !!F.hi : false, color:P[el.color], align:el.align, valign:el.valign,
+            lineSpacingMultiple:disp ? .9 : 1.08, fit:"shrink", wrap:true, objectName:name});
+        }
+      }
+    }
+    const blob = await pres.write({outputType:"blob"});
+    const base = `${(docModel.meta.name || "student").replace(/[^\w-]+/g,"-")}-${partner}-portfolio`;
+    docStatus("PowerPoint ready. Confirm the save in the box that appears.");
+    await downloads.save({filename:base + ".pptx", data:new Blob([blob], {type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"})});
+    docStatus(`Saved ${base}.pptx.` + (n ? ` ${n} highlighted gap${n > 1 ? "s still need" : " still needs"} the student’s answer, shown in brackets in the PowerPoint.` : ""));
+  }catch(e){
+    if(e?.code === "declined") docStatus("Download cancelled.");
+    else if(e?.code === "rate_limited") docStatus("A save box is already open. Finish or close it, then try again.", true);
+    else if(e?.code === "extension_not_enabled") docStatus("PowerPoint files can’t be saved in this view. Open the Portfolio Assistant on claude.ai in a desktop browser and download it there.", true);
+    else if(e?.code === "too_large") docStatus("The PowerPoint is too large to save here. Remove a few images or use smaller photos, then try again.", true);
+    else if(e?.code === "not_granted" || e?.code === "unavailable" || e?.code === "capability_disabled") docStatus("Downloads are switched off for this page. Open the page’s Permissions menu at the top of the artifact, allow downloads, then press Download PowerPoint again.", true);
+    else docStatus(`The PowerPoint couldn’t be saved (${e?.code || e?.message || "unknown error"}). Press Download PowerPoint to try again, and send this message to your manager if it repeats.`, true);
+  }finally{ btn.disabled = false; btn.textContent = "Download PowerPoint"; }
+}
+
+function showTab(t){
+  $("tabDoc").setAttribute("aria-selected", String(t === "doc"));
+  $("tabRev").setAttribute("aria-selected", String(t !== "doc"));
+  $("paneDoc").hidden = t !== "doc"; $("paneRev").hidden = t === "doc";
+  if(t === "doc") scalePages();
+}
+
+initDesignFilters();
+["dzSearch","dzStyle","dzTone"].forEach(id=>$(id).addEventListener(id==="dzSearch" ? "input" : "change", renderDesigns));
+renderDesigns();
+
+</script>
+</body>
+</html>

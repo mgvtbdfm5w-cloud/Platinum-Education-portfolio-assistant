@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio Assistant for Platinum Education consultants: builds student application portfolios for creative university partners.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
