@@ -197,7 +197,11 @@ async function handleClaude(req, res) {
   try { data = await upstream.json(); } catch (err) { data = null; }
   if (!upstream.ok) {
     const type = data && data.error && data.error.type;
-    console.error("Anthropic error:", upstream.status, type || "");
+    const detail = String((data && data.error && data.error.message) || "").slice(0, 300);
+    console.error("Anthropic error:", upstream.status, type || "", "-", detail, "- model:", model);
+    if (/credit balance/i.test(detail)) {
+      return sendJson(res, 402, { code: "sampling_disabled", message: "The Anthropic account has run out of credit. Ask an admin to add credit in the Claude Console." });
+    }
     const code = upstream.status === 429 ? "rate_limited"
       : upstream.status === 413 || type === "request_too_large" ? "prompt_too_large"
       : upstream.status === 401 || upstream.status === 403 ? "sampling_disabled"
